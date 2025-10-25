@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetSecure Pro - API Documentation</title>
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00FFFF',
+                        'electric-blue': '#0080FF',
+                        'cyber-blue': '#0040FF',
+                        'dark-blue': '#001F3F',
+                        'deep-black': '#000814',
+                        'success-green': '#00FF41',
+                        'warning-orange': '#FF6B35',
+                        'error-red': '#FF073A'
+                    },
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'monospace'],
+                        'rajdhani': ['Rajdhani', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .neon-text {
+            text-shadow: 0 0 10px #00FFFF, 0 0 20px #00FFFF, 0 0 30px #00FFFF;
+        }
+        
+        .glass-effect {
+            background: rgba(0, 31, 63, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+        
+        .neon-border {
+            border: 2px solid #00FFFF;
+            box-shadow: 0 0 10px #00FFFF, inset 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+        
+        .code-block {
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .endpoint-card {
+            background: rgba(0, 31, 63, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .endpoint-card:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .method-get { color: #00FF41; }
+        .method-post { color: #0080FF; }
+        .method-put { color: #FF6B35; }
+        .method-delete { color: #FF073A; }
+    </style>
+    <link rel="stylesheet" href="styles/responsive.css">
+</head>
+<body class="bg-deep-black text-white font-rajdhani overflow-x-hidden">
+    <!-- Background Effects -->
+    <div id="background-canvas" class="fixed inset-0 z-0"></div>
+    
+    <!-- Navigation -->
+    <nav class="relative z-50 bg-dark-blue/80 backdrop-blur-md border-b border-neon-blue/30">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-neon-blue rounded-lg flex items-center justify-center">
+                        <span class="text-deep-black font-orbitron font-bold text-xl">B</span>
+                    </div>
+                    <h1 class="text-2xl font-orbitron font-bold neon-text">BetSecure Pro</h1>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="dashboard.html" class="text-gray-300 hover:text-neon-blue transition-colors duration-300">Dashboard</a>
+                    <a href="settings.html" class="text-gray-300 hover:text-neon-blue transition-colors duration-300">Settings</a>
+                    <button id="logout-btn" class="px-4 py-2 bg-error-red/20 border border-error-red/50 rounded-lg text-error-red text-sm hover:bg-error-red/30 transition-all duration-300">
+                        LOGOUT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="relative z-10 min-h-screen py-8">
+        <div class="container mx-auto px-6">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-orbitron font-bold neon-text mb-4">
+                    API DOCUMENTATION
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Integrate with our ultra-secure sports betting API. Real-time data, advanced security, and comprehensive coverage.
+                </p>
+            </div>
+
+            <!-- API Overview -->
+            <div class="glass-effect rounded-xl p-8 mb-8 neon-border">
+                <h3 class="text-2xl font-orbitron font-bold text-neon-blue mb-6">API OVERVIEW</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-success-green mb-2">99.9%</div>
+                        <div class="text-gray-400">Uptime SLA</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-neon-blue mb-2">< 100ms</div>
+                        <div class="text-gray-400">Response Time</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-warning-orange mb-2">1000/hr</div>
+                        <div class="text-gray-400">Rate Limit</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Testing Interface -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Request Panel -->
+                <div class="endpoint-card rounded-xl p-6">
+                    <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-6">LIVE API TESTER</h3>
+                    
+                    <!-- Method Selection -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">HTTP Method</label>
+                        <select id="http-method" class="w-full px-4 py-2 bg-dark-blue/50 border border-neon-blue/30 rounded-lg text-white focus:border-neon-blue focus:outline-none">
+                            <option value="GET" class="method-get">GET</option>
+                            <option value="POST" class="method-post">POST</option>
+                            <option value="PUT" class="method-put">PUT</option>
+                            <option value="DELETE" class="method-delete">DELETE</option>
+                        </select>
+                    </div>
+
+                    <!-- Endpoint Selection -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Endpoint</label>
+                        <select id="api-endpoint" class="w-full px-4 py-2 bg-dark-blue/50 border border-neon-blue/30 rounded-lg text-white focus:border-neon-blue focus:outline-none">
+                            <option value="/fixtures">/fixtures - Live Matches</option>
+                            <option value="/odds">/odds - Betting Odds</option>
+                            <option value="/leagues">/leagues - Available Leagues</option>
+                            <option value="/teams">/teams - Team Information</option>
+                            <option value="/standings">/standings - League Tables</option>
+                            <option value="/statistics">/statistics - Match Statistics</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameters -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Parameters</label>
+                        <textarea id="api-params" class="w-full px-4 py-2 bg-dark-blue/50 border border-neon-blue/30 rounded-lg text-white font-mono text-sm h-20 resize-none focus:border-neon-blue focus:outline-none" placeholder='{"sport": "football", "league": "39"}'></textarea>
+                    </div>
+
+                    <!-- Send Request -->
+                    <button id="send-request" class="w-full py-3 bg-neon-blue text-deep-black font-orbitron font-bold rounded-lg hover:bg-electric-blue transition-all duration-300 transform hover:scale-105">
+                        SEND REQUEST
+                    </button>
+                </div>
+
+                <!-- Response Panel -->
+                <div class="endpoint-card rounded-xl p-6">
+                    <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-6">RESPONSE</h3>
+                    
+                    <!-- Response Status -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-400">Status:</span>
+                            <span id="response-status" class="text-success-green font-mono">Ready</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-gray-400">Time:</span>
+                            <span id="response-time" class="text-neon-blue font-mono">0ms</span>
+                        </div>
+                    </div>
+
+                    <!-- Response Body -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Response Body</label>
+                        <div id="response-body" class="code-block rounded-lg p-4 h-64 overflow-y-auto text-sm">
+                            <div class="text-gray-400">Click "Send Request" to see response...</div>
+                        </div>
+                    </div>
+
+                    <!-- Copy Response -->
+                    <button id="copy-response" class="w-full py-2 bg-electric-blue/20 border border-electric-blue rounded-lg text-electric-blue font-medium hover:bg-electric-blue/30 transition-all duration-300">
+                        COPY RESPONSE
+                    </button>
+                </div>
+            </div>
+
+            <!-- API Endpoints Documentation -->
+            <div class="endpoint-card rounded-xl p-8 mb-8">
+                <h3 class="text-2xl font-orbitron font-bold text-neon-blue mb-8">ENDPOINT DOCUMENTATION</h3>
+                
+                <div class="space-y-8">
+                    <!-- Fixtures Endpoint -->
+                    <div class="border-l-4 border-neon-blue pl-6">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <span class="method-get font-bold text-lg">GET</span>
+                            <code class="text-neon-blue font-mono text-lg">/fixtures</code>
+                        </div>
+                        <p class="text-gray-300 mb-4">Get live and upcoming sports fixtures with detailed match information.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Parameters</h5>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li><code class="text-electric-blue">sport</code> - Sport type (football, basketball, tennis, esports)</li>
+                                    <li><code class="text-electric-blue">league</code> - League ID (optional)</li>
+                                    <li><code class="text-electric-blue">team</code> - Team ID (optional)</li>
+                                    <li><code class="text-electric-blue">date</code> - Specific date (YYYY-MM-DD)</li>
+                                    <li><code class="text-electric-blue">live</code> - Only live matches (true/false)</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Response Example</h5>
+                                <pre class="code-block rounded p-3 text-xs overflow-x-auto"><code>{
+  "success": true,
+  "data": [{
+    "id": 1,
+    "homeTeam": "Man Utd",
+    "awayTeam": "Liverpool",
+    "status": "LIVE",
+    "score": "2-1",
+    "odds": {
+      "home": 1.85,
+      "draw": 3.40,
+      "away": 4.20
+    }
+  }]
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Odds Endpoint -->
+                    <div class="border-l-4 border-electric-blue pl-6">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <span class="method-get font-bold text-lg">GET</span>
+                            <code class="text-neon-blue font-mono text-lg">/odds</code>
+                        </div>
+                        <p class="text-gray-300 mb-4">Get real-time betting odds from multiple bookmakers.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Parameters</h5>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li><code class="text-electric-blue">fixture</code> - Fixture ID (required)</li>
+                                    <li><code class="text-electric-blue">bookmaker</code> - Specific bookmaker (optional)</li>
+                                    <li><code class="text-electric-blue">market</code> - Betting market type</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Response Example</h5>
+                                <pre class="code-block rounded p-3 text-xs overflow-x-auto"><code>{
+  "success": true,
+  "data": [{
+    "bookmaker": "Bet365",
+    "market": "Match Winner",
+    "odds": {
+      "home": 1.85,
+      "draw": 3.40,
+      "away": 4.20
+    },
+    "lastUpdate": "2024-01-15T12:00:00Z"
+  }]
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leagues Endpoint -->
+                    <div class="border-l-4 border-success-green pl-6">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <span class="method-get font-bold text-lg">GET</span>
+                            <code class="text-neon-blue font-mono text-lg">/leagues</code>
+                        </div>
+                        <p class="text-gray-300 mb-4">Get available sports leagues and competitions.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Parameters</h5>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li><code class="text-electric-blue">sport</code> - Sport type (optional)</li>
+                                    <li><code class="text-electric-blue">country</code> - Country filter (optional)</li>
+                                    <li><code class="text-electric-blue">active</code> - Only active leagues (true/false)</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="text-neon-blue font-semibold mb-2">Response Example</h5>
+                                <pre class="code-block rounded p-3 text-xs overflow-x-auto"><code>{
+  "success": true,
+  "data": [{
+    "id": 39,
+    "name": "Premier League",
+    "country": "England",
+    "sport": "football",
+    "active": true
+  }]
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Authentication -->
+            <div class="endpoint-card rounded-xl p-8 mb-8">
+                <h3 class="text-2xl font-orbitron font-bold text-neon-blue mb-6">AUTHENTICATION</h3>
+                <p class="text-gray-300 mb-4">All API requests require authentication using your secure session token.</p>
+                
+                <div class="code-block rounded-lg p-4 mb-4">
+                    <div class="text-neon-blue font-mono text-sm">
+                        <div># Include session token in request headers</div>
+                        <div>Authorization: Bearer &lt;your-session-token&gt;</div>
+                        <div>X-API-Key: &lt;your-api-key&gt;</div>
+                        <div>X-Device-ID: &lt;device-fingerprint&gt;</div>
+                    </div>
+                </div>
+                
+                <div class="bg-warning-orange/20 border border-warning-orange/50 rounded-lg p-4">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <span class="text-warning-orange">⚠️</span>
+                        <span class="text-warning-orange font-semibold">Security Notice</span>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                        Never share your API keys or session tokens. All requests are bound to your specific device and IP address.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rate Limiting -->
+            <div class="endpoint-card rounded-xl p-8 mb-8">
+                <h3 class="text-2xl font-orbitron font-bold text-neon-blue mb-6">RATE LIMITING</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h5 class="text-neon-blue font-semibold mb-3">Standard Limits</h5>
+                        <ul class="text-gray-300 space-y-2">
+                            <li>• 1000 requests per hour</li>
+                            <li>• 100 requests per minute</li>
+                            <li>• 10 requests per second</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-neon-blue font-semibold mb-3">Response Headers</h5>
+                        <ul class="text-gray-300 space-y-2">
+                            <li>• X-RateLimit-Limit: 1000</li>
+                            <li>• X-RateLimit-Remaining: 999</li>
+                            <li>• X-RateLimit-Reset: 1640995200</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-dark-blue/80 backdrop-blur-md border-t border-neon-blue/30 py-6 mt-12">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-400">
+                    © 2024 BetSecure Pro. Maximum security protocols active.
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-success-green rounded-full animate-pulse"></div>
+                        <span class="text-xs text-success-green">API Active</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-neon-blue rounded-full animate-pulse"></div>
+                        <span class="text-xs text-neon-blue">Secure Connection</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script src="security.js"></script>
+    <script src="api-integration.js"></script>
+    <script src="api-docs.js"></script>
+</body>
+</html>

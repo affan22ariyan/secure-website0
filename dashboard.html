@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetSecure Pro - Dashboard</title>
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00FFFF',
+                        'electric-blue': '#0080FF',
+                        'cyber-blue': '#0040FF',
+                        'dark-blue': '#001F3F',
+                        'deep-black': '#000814',
+                        'success-green': '#00FF41',
+                        'warning-orange': '#FF6B35',
+                        'error-red': '#FF073A'
+                    },
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'monospace'],
+                        'rajdhani': ['Rajdhani', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .neon-text {
+            text-shadow: 0 0 10px #00FFFF, 0 0 20px #00FFFF, 0 0 30px #00FFFF;
+        }
+        
+        .glass-effect {
+            background: rgba(0, 31, 63, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+        
+        .neon-border {
+            border: 2px solid #00FFFF;
+            box-shadow: 0 0 10px #00FFFF, inset 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+        
+        .data-card {
+            background: rgba(0, 31, 63, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .data-card:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .live-indicator {
+            animation: pulse-live 2s infinite;
+        }
+        
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .odds-up {
+            color: #00FF41;
+            animation: flash-green 0.5s ease-in-out;
+        }
+        
+        .odds-down {
+            color: #FF073A;
+            animation: flash-red 0.5s ease-in-out;
+        }
+        
+        @keyframes flash-green {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(0, 255, 65, 0.2); }
+        }
+        
+        @keyframes flash-red {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(255, 7, 58, 0.2); }
+        }
+    </style>
+    <link rel="stylesheet" href="styles/responsive.css">
+</head>
+<body class="bg-deep-black text-white font-rajdhani overflow-x-hidden">
+    <!-- Background Effects -->
+    <div id="background-canvas" class="fixed inset-0 z-0"></div>
+    
+    <!-- Navigation -->
+    <nav class="relative z-50 bg-dark-blue/80 backdrop-blur-md border-b border-neon-blue/30">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-neon-blue rounded-lg flex items-center justify-center">
+                        <span class="text-deep-black font-orbitron font-bold text-xl">B</span>
+                    </div>
+                    <h1 class="text-2xl font-orbitron font-bold neon-text">BetSecure Pro</h1>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-success-green rounded-full live-indicator"></div>
+                        <span class="text-sm text-success-green">LIVE</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-400">IP:</span>
+                        <span id="bound-ip" class="text-sm text-neon-blue font-mono">Loading...</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <img src="resources/user-avatars/admin-avatar.jpg" alt="Admin" class="w-8 h-8 rounded-full border border-neon-blue">
+                        <span class="text-sm text-gray-300">admin35998</span>
+                    </div>
+                    <button id="logout-btn" class="px-4 py-2 bg-error-red/20 border border-error-red/50 rounded-lg text-error-red text-sm hover:bg-error-red/30 transition-all duration-300">
+                        LOGOUT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main class="relative z-10 min-h-screen py-8">
+        <div class="container mx-auto px-6">
+            <!-- Security Status Bar -->
+            <div class="glass-effect rounded-xl p-4 mb-8 neon-border">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-4 h-4 bg-success-green rounded-full live-indicator"></div>
+                        <span class="text-success-green font-orbitron font-bold">SECURITY STATUS: OPTIMAL</span>
+                    </div>
+                    <div class="flex items-center space-x-6 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-gray-400">Session:</span>
+                            <span id="session-time" class="text-neon-blue font-mono">00:00:00</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-gray-400">API Calls:</span>
+                            <span id="api-calls" class="text-neon-blue font-mono">0</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-gray-400">Threats:</span>
+                            <span class="text-success-green font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Live Sports Data -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Sports Categories -->
+                    <div class="data-card rounded-xl p-6">
+                        <h2 class="text-2xl font-orbitron font-bold text-neon-blue mb-6">LIVE SPORTS DATA</h2>
+                        
+                        <!-- Sport Tabs -->
+                        <div class="flex space-x-4 mb-6">
+                            <button class="sport-tab active px-4 py-2 bg-neon-blue/20 border border-neon-blue rounded-lg text-neon-blue font-medium" data-sport="football">
+                                ⚽ FOOTBALL
+                            </button>
+                            <button class="sport-tab px-4 py-2 bg-dark-blue/50 border border-gray-600 rounded-lg text-gray-400 font-medium hover:border-neon-blue hover:text-neon-blue transition-all duration-300" data-sport="basketball">
+                                🏀 BASKETBALL
+                            </button>
+                            <button class="sport-tab px-4 py-2 bg-dark-blue/50 border border-gray-600 rounded-lg text-gray-400 font-medium hover:border-neon-blue hover:text-neon-blue transition-all duration-300" data-sport="tennis">
+                                🎾 TENNIS
+                            </button>
+                            <button class="sport-tab px-4 py-2 bg-dark-blue/50 border border-gray-600 rounded-lg text-gray-400 font-medium hover:border-neon-blue hover:text-neon-blue transition-all duration-300" data-sport="esports">
+                                🎮 ESPORTS
+                            </button>
+                        </div>
+
+                        <!-- Live Matches -->
+                        <div id="matches-container" class="space-y-4">
+                            <!-- Matches will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Betting Odds Visualization -->
+                    <div class="data-card rounded-xl p-6">
+                        <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-4">ODDS MOVEMENT</h3>
+                        <div id="odds-chart" class="h-64"></div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar -->
+                <div class="space-y-6">
+                    <!-- API Statistics -->
+                    <div class="data-card rounded-xl p-6">
+                        <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-4">API STATISTICS</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Total Requests</span>
+                                <span id="total-requests" class="text-neon-blue font-mono">1,247</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Success Rate</span>
+                                <span class="text-success-green font-mono">99.8%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Avg Response</span>
+                                <span class="text-neon-blue font-mono">142ms</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-400">Rate Limit</span>
+                                <span class="text-warning-orange font-mono">78%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Log -->
+                    <div class="data-card rounded-xl p-6">
+                        <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-4">SECURITY LOG</h3>
+                        <div id="security-log" class="space-y-2 max-h-48 overflow-y-auto">
+                            <!-- Security events will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="data-card rounded-xl p-6">
+                        <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-4">QUICK ACTIONS</h3>
+                        <div class="space-y-3">
+                            <button class="w-full py-3 bg-neon-blue/20 border border-neon-blue rounded-lg text-neon-blue font-medium hover:bg-neon-blue/30 transition-all duration-300">
+                                API Documentation
+                            </button>
+                            <button class="w-full py-3 bg-electric-blue/20 border border-electric-blue rounded-lg text-electric-blue font-medium hover:bg-electric-blue/30 transition-all duration-300">
+                                Security Settings
+                            </button>
+                            <button class="w-full py-3 bg-success-green/20 border border-success-green rounded-lg text-success-green font-medium hover:bg-success-green/30 transition-all duration-300">
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Market Feed -->
+                    <div class="data-card rounded-xl p-6">
+                        <h3 class="text-xl font-orbitron font-bold text-neon-blue mb-4">MARKET FEED</h3>
+                        <div id="market-feed" class="space-y-2 text-sm">
+                            <!-- Market updates will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-dark-blue/80 backdrop-blur-md border-t border-neon-blue/30 py-6 mt-12">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-400">
+                    © 2024 BetSecure Pro. Maximum security protocols active.
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-success-green rounded-full animate-pulse"></div>
+                        <span class="text-xs text-success-green">Real-time Data</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-neon-blue rounded-full animate-pulse"></div>
+                        <span class="text-xs text-neon-blue">Secure Connection</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-deep-black/90 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-neon-blue border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-neon-blue font-orbitron">INITIALIZING DASHBOARD...</p>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="security.js"></script>
+    <script src="api-integration.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
